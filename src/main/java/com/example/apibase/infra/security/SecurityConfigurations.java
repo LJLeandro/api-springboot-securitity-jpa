@@ -25,7 +25,7 @@ public class SecurityConfigurations {
                 .requestMatchers("/error").permitAll()
                 .requestMatchers("/h2-console/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
-                .requestMatchers(HttpMethod.POST, "/items").hasRole("ADMIN")
+                .requestMatchers(HttpMethod. POST, "/items").hasRole("ADMIN")
                 .anyRequest().authenticated()
             )
             .addFilterBefore(securityFilter, null)
