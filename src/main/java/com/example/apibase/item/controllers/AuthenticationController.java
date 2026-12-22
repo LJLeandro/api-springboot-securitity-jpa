@@ -3,7 +3,9 @@ package com.example.apibase.item.controllers;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.apibase.infra.security.TokenService;
 import com.example.apibase.item.domain.User.AuthenticationDTO;
+import com.example.apibase.item.domain.User.LoginResponseDTO;
 import com.example.apibase.item.domain.User.RegisterDTO;
 import com.example.apibase.item.domain.User.User;
 import com.example.apibase.item.repositories.UserRepository;
@@ -26,21 +28,24 @@ public class AuthenticationController {
 
     private final UserRepository userRepository;
 
-    AuthenticationController(AuthenticationManager authenticationManager, UserRepository userRepository) {
+    private final TokenService tokenService;
+
+    AuthenticationController(AuthenticationManager authenticationManager, 
+        UserRepository userRepository,
+        TokenService tokenService) {
         this.authenticationManager = authenticationManager;
         this.userRepository = userRepository;
+        this.tokenService = tokenService;
     }
 
     @PostMapping("/login")
     public ResponseEntity login(@RequestBody @Valid AuthenticationDTO request) {        
-        var userNamePassword = new UsernamePasswordAuthenticationToken(request.login(), request.password());
-    try {
-        var auth = this.authenticationManager.authenticate(userNamePassword);
-        return ResponseEntity.ok().build();
-        } catch (AuthenticationException e) {
-            System.out.println("LOGIN FALHOU: " + e.getClass().getSimpleName() + " - " + e.getMessage());
-            throw e;
-        }
+       var userNamePassword = new UsernamePasswordAuthenticationToken(request.login(), request.password());
+       var auth = this.authenticationManager.authenticate(userNamePassword);
+       
+       var token = this.tokenService.generateToken((User) auth.getPrincipal());
+
+        return ResponseEntity.ok(new LoginResponseDTO(token));
     }
     
     @PostMapping("/register")
